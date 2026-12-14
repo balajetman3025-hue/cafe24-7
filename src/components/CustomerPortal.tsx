@@ -1355,6 +1355,11 @@ export function CustomerPortal({ onOpenPortalModal }: { onOpenPortalModal: () =>
                             : null
                         }
                         etaMins={trackedOrder.eta_mins}
+                        navigationTarget={{
+                          lat: trackedOrder.delivery_lat,
+                          lng: trackedOrder.delivery_lng,
+                          label: trackedOrder.shop_name || 'Delivery Point',
+                        }}
                         trackingActive={
                           Boolean(trackedOrder.driver_id) &&
                           !['delivered', 'cancelled', 'rejected'].includes(trackedOrder.order_status)

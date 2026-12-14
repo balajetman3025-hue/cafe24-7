@@ -418,7 +418,12 @@ export function createApiRouter() {
   // Exchange verified Supabase Auth token (Google OAuth or Email OTP/Magic Link) for a ZapLocal session
   router.post('/auth/supabase', authLimiter, asyncHandler(async (req, res) => {
     const accessToken = typeof req.body.access_token === 'string' ? req.body.access_token.trim() : '';
-    const requestedRole: UserRole = req.body.role === 'shop_owner' ? 'shop_owner' : 'customer';
+    const requestedRole: UserRole =
+      req.body.role === 'shop_owner'
+        ? 'shop_owner'
+        : req.body.role === 'driver'
+        ? 'driver'
+        : 'customer';
 
     if (!accessToken) {
       res.status(400).json({ error: 'Supabase access token is required.' });
@@ -490,7 +495,10 @@ export function createApiRouter() {
       if (requestedRole === 'shop_owner' && user.role === 'customer') {
         await db.run('UPDATE users SET role = ? WHERE id = ?', 'shop_owner', user.id);
         user = { ...user, role: 'shop_owner' };
-      } else if (user.role === 'driver') {
+      } else if (requestedRole === 'driver' && user.role === 'customer') {
+        await db.run('UPDATE users SET role = ? WHERE id = ?', 'driver', user.id);
+        user = { ...user, role: 'driver' };
+      } else if (user.role === 'driver' && requestedRole !== 'driver') {
         res.status(403).json({ error: 'This email belongs to a driver account.' });
         return;
       }

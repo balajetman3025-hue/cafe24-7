@@ -13,7 +13,7 @@
         { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://zaplocal.onrender.com wss://zaplocal.onrender.com https://ggryvhtcgdfwiwztdkpa.supabase.co wss://ggryvhtcgdfwiwztdkpa.supabase.co; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' https://cdn.apple-mapkit.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://zaplocal.onrender.com wss://zaplocal.onrender.com https://ggryvhtcgdfwiwztdkpa.supabase.co wss://ggryvhtcgdfwiwztdkpa.supabase.co https://router.project-osrm.org https://*.apple-mapkit.com https://*.ls.apple.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
         }
       ]
     }

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Bell, CheckCircle2, Info, ShoppingBag, X, AlertCircle } from 'lucide-react';
+import { Bell, CheckCircle2, ExternalLink, Info, ShoppingBag, X, AlertCircle } from 'lucide-react';
 import { AuthModal } from './components/AuthModal.tsx';
 import { CustomerPortal } from './components/CustomerPortal.tsx';
 import { AppProvider, useApp } from './context/AppContext.tsx';
+import { DRIVER_PORTAL_URL, OWNER_PORTAL_URL } from './lib/api.ts';
 
 function PlatformShell() {
   const {
@@ -33,6 +34,25 @@ function PlatformShell() {
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
+            <a
+              href={OWNER_PORTAL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-violet-200 hover:bg-violet-900 hover:text-white transition-colors whitespace-nowrap"
+            >
+              <span>Owner Portal</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <a
+              href={DRIVER_PORTAL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-violet-200 hover:bg-violet-900 hover:text-white transition-colors whitespace-nowrap"
+            >
+              <span>Driver Portal</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+
             {/* Real-Time Notifications */}
             <div className="relative">
               <button
