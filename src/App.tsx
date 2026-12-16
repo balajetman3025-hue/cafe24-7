@@ -21,18 +21,18 @@ function PlatformShell() {
     <div className="min-h-screen bg-[#FAFAFD] text-zinc-900">
       {/* Customer Top Bar */}
       <div className="bg-violet-950 text-violet-100 text-xs border-b border-violet-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1.5 rounded-lg font-semibold inline-flex items-center gap-1.5 bg-white text-violet-950 whitespace-nowrap">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold inline-flex items-center gap-1.5 bg-white text-violet-950 whitespace-nowrap shrink-0">
               <img src="/cafe247-icon.png" alt="Cafe 24/7" className="w-4 h-4 rounded-sm object-cover" />
               <span>Cafe 24/7</span>
             </span>
-            <span className="hidden sm:inline text-violet-200/90">
+            <span className="hidden sm:inline text-violet-200/90 truncate">
               Hyperlocal delivery from neighbourhood stores in minutes
             </span>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Real-Time Notifications */}
             <div className="relative">
               <button
