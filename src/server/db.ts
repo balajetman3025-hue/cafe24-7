@@ -166,9 +166,84 @@ function createSqliteDb(): ZapDb {
   };
 }
 
-export const db: ZapDb = usePostgres ? createPostgresDb(connectionString) : createSqliteDb();
+let activeDb: ZapDb = usePostgres ? createPostgresDb(connectionString) : createSqliteDb();
+
+export const db: ZapDb = {
+  get isPostgres() {
+    return activeDb.isPostgres;
+  },
+  get: (...args) => activeDb.get(...args),
+  all: (...args) => activeDb.all(...args),
+  run: (...args) => activeDb.run(...args),
+  exec: (sql) => activeDb.exec(sql),
+  transaction: (fn) => activeDb.transaction(fn),
+  close: () => activeDb.close(),
+};
+
+function buildSupabasePoolerCandidates(connStr: string): string[] {
+  try {
+    const parsed = new URL(connStr);
+    const match = parsed.hostname.match(/^db\.([a-z0-9]+)\.supabase\.co$/i);
+    if (!match) return [];
+    const projectRef = match[1];
+    const region = (process.env.SUPABASE_REGION || 'ap-northeast-2').trim();
+    const password = parsed.password;
+    const dbName = parsed.pathname || '/postgres';
+    const search = parsed.search || '';
+    const candidates: string[] = [];
+
+    for (const prefix of ['aws-0', 'aws-1']) {
+      for (const port of ['6543', '5432']) {
+        candidates.push(
+          `postgresql://postgres.${projectRef}:${password}@${prefix}-${region}.pooler.supabase.com:${port}${dbName}${search}`
+        );
+      }
+    }
+    return candidates;
+  } catch {
+    return [];
+  }
+}
+
+async function ensureDatabaseReachable(): Promise<void> {
+  if (!activeDb.isPostgres) return;
+  try {
+    await activeDb.get('SELECT 1 AS ok');
+    return;
+  } catch (err) {
+    const code = (err as { code?: string })?.code || '';
+    const message = err instanceof Error ? err.message : String(err);
+    console.warn(`[ZapLocal DB] Initial Postgres connection failed (${code || message})`);
+
+    if (code === 'ENETUNREACH' || code === 'EHOSTUNREACH' || message.includes('ENETUNREACH')) {
+      const candidates = buildSupabasePoolerCandidates(connectionString);
+      for (const candidateUrl of candidates) {
+        const candidateDb = createPostgresDb(candidateUrl);
+        try {
+          await candidateDb.get('SELECT 1 AS ok');
+          const maskedHost = new URL(candidateUrl).host;
+          console.log(`[ZapLocal DB] Switched to IPv4 Supabase Pooler (${maskedHost})`);
+          await activeDb.close().catch(() => {});
+          activeDb = candidateDb;
+          return;
+        } catch (poolErr) {
+          await candidateDb.close().catch(() => {});
+          const pMsg = poolErr instanceof Error ? poolErr.message : String(poolErr);
+          console.warn(`[ZapLocal DB] Pooler candidate failed: ${pMsg}`);
+        }
+      }
+    }
+
+    console.error(
+      '[ZapLocal DB] Falling back to SQLite because Postgres is unreachable. Set Render DATABASE_URL to the IPv4 Session/Transaction Pooler URI from Supabase Dashboard -> Connect.'
+    );
+    await activeDb.close().catch(() => {});
+    activeDb = createSqliteDb();
+  }
+}
 
 export async function initDatabase(): Promise<void> {
+  await ensureDatabaseReachable();
   const floatType = db.isPostgres ? 'DOUBLE PRECISION' : 'REAL';
 
   await db.exec(`
@@ -176,7 +251,7 @@ export async function initDatabase(): Promise<void> {
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
       email TEXT UNIQUE NOT NULL,
-      phone TEXT UNIQUE NOT NULL,
+      phone TEXT,
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL CHECK(role IN ('customer', 'shop_owner', 'driver')),
       avatar_url TEXT DEFAULT '',
