@@ -17,7 +17,11 @@ const PORT = Number(process.env.PORT) || 3000;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
 function buildAllowedOrigins(): string[] {
-  const defaults = ['https://zaplocal.vercel.app', 'https://zaplocalowner.vercel.app'];
+  const defaults = [
+    'https://zaplocal.vercel.app',
+    'https://zaplocalowner.vercel.app',
+    'https://drivercafe24.vercel.app',
+  ];
   if (!IS_PRODUCTION) {
     defaults.push(
       'http://localhost:5173',
