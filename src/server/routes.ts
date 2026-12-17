@@ -576,12 +576,17 @@ export function createApiRouter() {
   router.patch('/auth/profile', authenticate, asyncHandler(async (req: AuthedRequest, res) => {
     const name = sanitizeText(req.body.name, 80);
     const phone = sanitizeText(req.body.phone, 24);
+    const avatarUrl = req.body.avatar_url !== undefined ? sanitizeImageUrl(req.body.avatar_url, '') : undefined;
     if (!name || !phone) {
       res.status(400).json({ error: 'Name and phone are required.' });
       return;
     }
     try {
-      await db.run('UPDATE users SET name = ?, phone = ? WHERE id = ?', name, phone, req.user!.id);
+      if (avatarUrl !== undefined) {
+        await db.run('UPDATE users SET name = ?, phone = ?, avatar_url = ? WHERE id = ?', name, phone, avatarUrl, req.user!.id);
+      } else {
+        await db.run('UPDATE users SET name = ?, phone = ? WHERE id = ?', name, phone, req.user!.id);
+      }
       const updated = await db.get('SELECT id, name, email, phone, role, avatar_url, created_at FROM users WHERE id = ?', req.user!.id);
       res.json({ user: updated });
     } catch {
